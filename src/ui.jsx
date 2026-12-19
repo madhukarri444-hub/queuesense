@@ -5,13 +5,14 @@ export const GH_USER = "madhukarri444-hub";
 
 export function useStore(key, fallback) {
   const [state, setState] = useState(() => {
+    const init = () => (typeof fallback === "function" ? fallback() : fallback);
     try {
       const raw = localStorage.getItem(key);
-      if (!raw) return typeof fallback === "function" ? fallback() : fallback;
+      if (!raw) return init();
       const parsed = JSON.parse(raw);
-      return parsed !== null && parsed !== undefined ? parsed : (typeof fallback === "function" ? fallback() : fallback);
+      return parsed !== null && parsed !== undefined ? parsed : init();
     } catch {
-      return typeof fallback === "function" ? fallback() : fallback;
+      return init();
     }
   });
   useEffect(() => {
@@ -23,6 +24,14 @@ export function useStore(key, fallback) {
 export const uid = (p = "id") => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 export const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 export const todayIso = () => new Date().toISOString().slice(0, 10);
+
+export function nextMondayDate() {
+  const d = new Date();
+  const diff = (8 - d.getDay()) % 7 || 7;
+  d.setDate(d.getDate() + diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
 
 export function safeUrl(value) {
   try {
@@ -145,7 +154,7 @@ export function Badge({ text, tone = "" }) {
 
 export function BarChart({ data, limit, unit = "", height = 175 }) {
   const maxVal = Math.max(limit || 0, ...data.map((d) => Number(d.value) || 0), 1);
-  const w = Math.max(360, data.length * 46);
+  const w = Math.max(360, data.length * 44);
   const base = height - 28;
   const usable = base - 16;
   const limitY = limit ? base - (limit / maxVal) * usable : null;
@@ -155,8 +164,8 @@ export function BarChart({ data, limit, unit = "", height = 175 }) {
         {data.map((d, i) => {
           const val = Number(d.value) || 0;
           const slotW = w / Math.max(data.length, 1);
-          const bw = Math.max(18, slotW - 14);
-          const x = i * slotW + 7;
+          const bw = Math.max(16, slotW - 12);
+          const x = i * slotW + 6;
           const bh = (val / maxVal) * usable;
           const over = limit && val > limit;
           return (
@@ -178,7 +187,7 @@ export function BarChart({ data, limit, unit = "", height = 175 }) {
   );
 }
 
-export function MiniQr({ code }) {
+export function MiniQr({ code, label = "Simulated pass" }) {
   const seed = String(code || "SHORE").split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 999983, 7);
   const cells = [];
   for (let r = 0; r < 7; r++) {
@@ -191,7 +200,10 @@ export function MiniQr({ code }) {
   return (
     <div className="row" style={{ gap: 10 }}>
       <svg width="42" height="42" viewBox="0 0 42 42" style={{ border: "1px solid #e2e8f0", padding: 3, borderRadius: 6, background: "#fff" }}>{cells}</svg>
-      <span style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, fontSize: "0.84rem" }}>{code}</span>
+      <div>
+        <div style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, fontSize: "0.86rem" }}>{code}</div>
+        <div className="muted" style={{ fontSize: "0.7rem" }}>{label}</div>
+      </div>
     </div>
   );
 }
